@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚃 花の推し電 人気投票！</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: #f5f0e8;
+      min-height: 100vh;
+      padding: 32px 20px 64px;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      max-width: 1020px;
+      margin: 0 auto 24px;
+      background: #fff;
+      border-radius: 28px;
+      padding: 36px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    }
+    .hero-left { flex: 1; }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff5e0;
+      border: 1.5px solid #fde8a8;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #d97706;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-family: 'Nunito', 'Noto Sans JP', sans-serif;
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 900;
+      color: #1a1a1a;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .hero-title span { color: #f59e0b; }
+    .hero-sub {
+      font-size: 14px;
+      color: #6b7280;
+      line-height: 1.7;
+    }
+    .hero-right {
+      font-size: 80px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* ===== BENTO GRID ===== */
+    .bento-outer {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 投票グリッド */
+    .vote-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+    }
+
+    /* トレインカード */
+    .train-card {
+      background: #fff;
+      border: 2.5px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      flex-direction: column;
+    }
+    .train-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.1);
+    }
+    .train-card.selected {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.14);
+    }
+    .card-top { height: 8px; flex-shrink: 0; }
+    .card-body-inner {
+      padding: 14px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .flower-emoji {
+      font-size: 40px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+    .train-number {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #aaa;
+    }
+    .flower-name {
+      font-size: 15px;
+      font-weight: 900;
+      color: #1a1a1a;
+      line-height: 1.3;
+    }
+    .train-tag {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #fff;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    /* 選択チェック */
+    .check-circle {
+      position: absolute;
+      top: 12px;
+      right: 10px;
+      width: 22px;
+      height: 22px;
+      background: #10b981;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 13px;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    .train-card.selected .check-circle {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* ===== ボトムBENTO (submit + hint) ===== */
+    .bottom-bento {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .hint-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .hint-emoji { font-size: 36px; flex-shrink: 0; transition: all 0.3s; }
+    .hint-text { }
+    .hint-label { font-size: 11px; color: #9ca3af; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 2px; }
+    .hint-main { font-size: 18px; font-weight: 900; color: #1a1a1a; }
+    .hint-main.placeholder { color: #d1d5db; }
+
+    .submit-box {
+      background: #1a1a1a;
+      border-radius: 20px;
+      padding: 20px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      border: none;
+      font-family: 'Noto Sans JP', sans-serif;
+      transition: all 0.2s;
+      min-width: 180px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .submit-box:hover:not(:disabled) {
+      background: #111;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.22);
+    }
+    .submit-box:disabled {
+      background: #e5e7eb;
+      color: #aaa;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .submit-icon { font-size: 28px; }
+    .submit-label {
+      font-size: 15px;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .submit-box:disabled .submit-label { color: #aaa; }
+
+    /* 結果リンク */
+    .results-link-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .results-link-box:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); transform: translateY(-1px); }
+    .rl-left { display: flex; align-items: center; gap: 12px; }
+    .rl-icon {
+      width: 40px; height: 40px;
+      background: #f0fdf4;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .rl-text { }
+    .rl-label { font-size: 10px; color: #9ca3af; font-weight: 700; letter-spacing: 0.08em; }
+    .rl-main { font-size: 14px; font-weight: 900; color: #1a1a1a; }
+    .rl-arrow { font-size: 20px; color: #d1d5db; }
+
+    /* ===== 成功画面 ===== */
+    .success-screen {
+      display: none;
+      max-width: 1020px;
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .success-top-card {
+      background: #fff;
+      border-radius: 28px;
+      padding: 48px 40px 40px;
+      text-align: center;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    }
+    .success-big-emoji {
+      font-size: 72px;
+      display: block;
+      margin-bottom: 20px;
+      animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    .success-title {
+      font-family: 'Nunito', 'Noto Sans JP', sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: #1a1a1a;
+      margin-bottom: 6px;
+    }
+    .success-sub { font-size: 14px; color: #6b7280; line-height: 1.7; margin-bottom: 24px; }
+    .voted-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      border: 3px solid;
+    }
+    .voted-pill-emoji { font-size: 28px; }
+    .voted-pill-name { font-size: 18px; font-weight: 900; }
+
+    /* 結果誘導カード */
+    .results-cta-card {
+      background: #1a1a1a;
+      border-radius: 24px;
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      text-decoration: none;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .results-cta-card:hover { background: #111; transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.28); }
+    .cta-left { display: flex; align-items: center; gap: 20px; }
+    .cta-icon-wrap {
+      width: 60px; height: 60px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+      flex-shrink: 0;
+    }
+    .cta-text { }
+    .cta-label { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.45); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px; }
+    .cta-main { font-size: 20px; font-weight: 900; color: #fff; font-family: 'Nunito','Noto Sans JP',sans-serif; }
+    .cta-sub { font-size: 13px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+    .cta-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .cta-countdown {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Nunito', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+    .cta-arrow { font-size: 28px; color: rgba(255,255,255,0.5); }
+
+    /* ローディング */
+    .loading-box {
+      display: none;
+      background: #fff;
+      border-radius: 28px;
+      padding: 60px 40px;
+      text-align: center;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+    }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid #f3f4f6;
+      border-top-color: #1a1a1a;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 16px;
+    }
+
+    /* コンフェッティ */
+    .confetti-wrap { position:fixed; inset:0; pointer-events:none; z-index:999; overflow:hidden; }
+    .cp {
+      position: absolute;
+      top: -20px;
+      border-radius: 2px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes popIn {
+      0% { transform: scale(0) rotate(-15deg); }
+      70% { transform: scale(1.15) rotate(5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(540deg); opacity: 0; }
+    }
+
+    @media (max-width: 700px) {
+      .hero { flex-direction: column; gap: 8px; padding: 24px 20px; }
+      .hero-right { font-size: 60px; }
+      .vote-grid { grid-template-columns: repeat(2, 1fr); }
+      .bottom-bento { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="confetti-wrap" id="cwrap"></div>
+
+<!-- ===== HERO BENTO ===== -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">🚃 渥美線 カラフルトレイン</div>
+    <h1 class="hero-title">あなたの<span>推し電</span>に<br>投票しよう！</h1>
+    <p class="hero-sub">全10編成の「花の推し電」から、いちばん好きな電車を<br>1つ選んで投票してね。</p>
+  </div>
+  <div class="hero-right">🌸</div>
+</div>
+
+<!-- ===== BENTO OUTER ===== -->
+<div class="bento-outer" id="bento-outer">
+
+  <!-- 投票グリッド -->
+  <div class="vote-grid" id="vote-grid">
+    <? for (let i = 0; i < trains.length; i++) { const t = trains[i]; ?>
+    <div class="train-card"
+         data-id="<?= t.id ?>"
+         data-flower="<?= t.flower ?>"
+         data-number="<?= t.number ?>"
+         data-emoji="<?= t.emoji ?>"
+         data-color="<?= t.color ?>"
+         data-bg="<?= t.bg ?>"
+         onclick="selectCard(this)">
+      <div class="check-circle">✓</div>
+      <div class="card-top" style="background:<?= t.color ?>;"></div>
+      <div class="card-body-inner">
+        <span class="flower-emoji"><?= t.emoji ?></span>
+        <div class="train-number"><?= t.number ?></div>
+        <div class="flower-name"><?= t.flower ?></div>
+        <span class="train-tag" style="background:<?= t.tagColor ?>;"><?= t.tag ?></span>
+      </div>
+    </div>
+    <? } ?>
+  </div>
+
+  <!-- ボトム BENTO -->
+  <div class="bottom-bento">
+    <!-- ヒントボックス -->
+    <div class="hint-box" id="hint-box">
+      <span class="hint-emoji" id="hint-emoji">👆</span>
+      <div class="hint-text">
+        <div class="hint-label">SELECTED</div>
+        <div class="hint-main placeholder" id="hint-main">好きな電車をタップしてね</div>
+      </div>
+    </div>
+    <!-- 投票ボタン -->
+    <button class="submit-box" id="btn-submit" onclick="doVote()" disabled>
+      <span class="submit-icon">🗳️</span>
+      <span class="submit-label">投票する！</span>
+    </button>
+  </div>
+
+  <!-- 結果リンク -->
+  <a class="results-link-box" href="<?= resultsUrl ?>">
+    <div class="rl-left">
+      <div class="rl-icon">📊</div>
+      <div class="rl-text">
+        <div class="rl-label">LIVE RANKING</div>
+        <div class="rl-main">みんなの投票結果を見る</div>
+      </div>
+    </div>
+    <span class="rl-arrow">→</span>
+  </a>
+
+</div>
+
+<!-- ローディング -->
+<div class="loading-box" id="loading-box" style="max-width:1020px; margin:0 auto;">
+  <div class="spinner"></div>
+  <p style="color:#9ca3af; font-size:14px; font-weight:700;">送信中…</p>
+</div>
+
+<!-- 成功 -->
+<div class="success-screen" id="success-screen">
+  <!-- サンクスカード -->
+  <div class="success-top-card">
+    <span class="success-big-emoji" id="s-emoji">🎉</span>
+    <div class="success-title">投票ありがとう！</div>
+    <p class="success-sub">あなたの一票がしっかり届いたよ！</p>
+    <div class="voted-pill" id="s-pill">
+      <span class="voted-pill-emoji" id="s-pemoji"></span>
+      <span class="voted-pill-name" id="s-pname"></span>
+    </div>
+  </div>
+
+  <!-- 結果ページ誘導カード -->
+  <a class="results-cta-card" href="<?= resultsUrl ?>" id="cta-link">
+    <div class="cta-left">
+      <div class="cta-icon-wrap">📊</div>
+      <div class="cta-text">
+        <div class="cta-label">LIVE RANKING</div>
+        <div class="cta-main">みんなの投票結果を見る</div>
+        <div class="cta-sub">リアルタイムで更新中 — 今の順位をチェック！</div>
+      </div>
+    </div>
+    <div class="cta-right">
+      <div class="cta-countdown" id="cta-countdown">5</div>
+      <span class="cta-arrow">→</span>
+    </div>
+  </a>
+</div>
+
+<!-- フッター -->
+<p style="text-align:center; color:#b0a090; font-size:12px; margin-top:32px;">
+  豊橋鉄道 渥美線 カラフルトレイン「花の推し電」人気投票
+</p>
+
+<script>
+  var sel = null; // 選択中カード
+
+  function selectCard(el) {
+    if (sel) {
+      sel.classList.remove('selected');
+      sel.style.borderColor = '#e5e7eb';
+    }
+    el.classList.add('selected');
+    el.style.borderColor = el.dataset.color;
+    sel = el;
+
+    document.getElementById('btn-submit').disabled = false;
+    document.getElementById('hint-emoji').textContent = el.dataset.emoji;
+    var m = document.getElementById('hint-main');
+    m.textContent = el.dataset.number + ' ' + el.dataset.flower;
+    m.classList.remove('placeholder');
+  }
+
+  function doVote() {
+    if (!sel) return;
+    document.getElementById('bento-outer').style.display = 'none';
+    document.getElementById('hero').style.display = 'none'; // keep hero
+    document.getElementById('loading-box').style.display = 'block';
+
+    google.script.run
+      .withSuccessHandler(function(r) {
+        document.getElementById('loading-box').style.display = 'none';
+        if (r.success) { showSuccess(); }
+        else { alert('エラー: ' + r.message); document.getElementById('bento-outer').style.display = 'flex'; }
+      })
+      .withFailureHandler(function() {
+        document.getElementById('loading-box').style.display = 'none';
+        alert('通信エラーが発生しました。もう一度お試しください。');
+        document.getElementById('bento-outer').style.display = 'flex';
+      })
+      .submitVote(sel.dataset.id);
+  }
+
+  function showSuccess() {
+    document.getElementById('s-emoji').textContent = sel.dataset.emoji;
+    document.getElementById('s-pemoji').textContent = sel.dataset.emoji;
+    document.getElementById('s-pname').textContent = sel.dataset.flower;
+    var pill = document.getElementById('s-pill');
+    pill.style.borderColor = sel.dataset.color;
+    pill.style.background = sel.dataset.bg;
+    document.getElementById('s-pname').style.color = sel.dataset.color;
+    document.getElementById('success-screen').style.display = 'flex';
+    launchConfetti();
+    startCountdown();
+  }
+
+  function startCountdown() {
+    var count = 5;
+    var el = document.getElementById('cta-countdown');
+    var link = document.getElementById('cta-link');
+    var timer = setInterval(function() {
+      count--;
+      el.textContent = count;
+      if (count <= 0) {
+        clearInterval(timer);
+        window.location.href = link.href;
+      }
+    }, 1000);
+  }
+
+  function launchConfetti() {
+    var colors = ['#f59e0b','#10b981','#3B82F6','#ec4899','#8b5cf6','#f97316','#84cc16'];
+    var wrap = document.getElementById('cwrap');
+    for (var i = 0; i < 70; i++) {
+      (function(delay) {
+        setTimeout(function() {
+          var d = document.createElement('div');
+          d.className = 'cp';
+          d.style.left = (Math.random() * 100) + 'vw';
+          d.style.width = (Math.random() * 10 + 6) + 'px';
+          d.style.height = (Math.random() * 10 + 6) + 'px';
+          d.style.background = colors[Math.floor(Math.random() * colors.length)];
+          d.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+          d.style.animationDuration = (Math.random() * 2 + 2) + 's';
+          d.style.animationDelay = (Math.random() * 0.4) + 's';
+          wrap.appendChild(d);
+          setTimeout(function() { d.remove(); }, 4000);
+        }, delay);
+      })(i * 25);
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌸 花の推し電 結果発表！</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background: #f5f0e8;
+      min-height: 100vh;
+      padding: 32px 20px 64px;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      max-width: 1020px;
+      margin: 0 auto 20px;
+      background: #1a1a1a;
+      border-radius: 28px;
+      padding: 36px 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      color: #fff;
+    }
+    .hero-left { flex: 1; }
+    .hero-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-family: 'Nunito', 'Noto Sans JP', sans-serif;
+      font-size: clamp(26px, 3.5vw, 40px);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .total-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .total-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 8px 16px;
+    }
+    .total-num {
+      font-family: 'Nunito', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: #fbbf24;
+    }
+    .total-label { font-size: 13px; color: rgba(255,255,255,0.7); font-weight: 700; }
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+    }
+    .dot-blink {
+      width: 7px; height: 7px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    .hero-right { font-size: 72px; flex-shrink: 0; }
+
+    /* ===== BENTO LAYOUT ===== */
+    .bento-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* TOP 3 ビッグカード */
+    .top3-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .podium-card {
+      background: #fff;
+      border-radius: 24px;
+      overflow: hidden;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      transition: transform 0.2s;
+    }
+    .podium-card:hover { transform: translateY(-3px); }
+    .podium-card.rank-1 { box-shadow: 0 4px 24px rgba(0,0,0,0.1); }
+
+    .podium-top { height: 6px; }
+    .podium-body { padding: 24px 20px 22px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+    .podium-rank-row { display: flex; align-items: center; gap: 10px; }
+    .rank-medal { font-size: 28px; line-height: 1; }
+    .rank-label {
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 900;
+      color: #9ca3af;
+      letter-spacing: 0.08em;
+    }
+
+    .podium-flower-icon {
+      width: 64px; height: 64px;
+      border-radius: 18px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 34px;
+    }
+    .podium-name { font-size: 22px; font-weight: 900; color: #1a1a1a; }
+    .podium-number { font-size: 11px; color: #aaa; font-weight: 700; letter-spacing: 0.08em; margin-top: -6px; }
+
+    .podium-bar-wrap { margin-top: 4px; }
+    .podium-bar-track {
+      height: 10px;
+      background: #f3f4f6;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+    .podium-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 1.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .podium-vote-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .podium-votes {
+      font-family: 'Nunito', sans-serif;
+      font-size: 30px;
+      font-weight: 900;
+    }
+    .podium-vote-unit { font-size: 13px; color: #9ca3af; font-weight: 700; }
+    .podium-pct { font-size: 14px; font-weight: 700; color: #9ca3af; }
+
+    /* 4位以下 リストBENTO */
+    .list-bento {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .list-header {
+      font-size: 10px;
+      font-weight: 700;
+      color: #9ca3af;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .list-item:last-child { border-bottom: none; }
+
+    .li-rank {
+      font-family: 'Nunito', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      color: #d1d5db;
+      width: 32px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .li-emoji {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .li-info { flex: 1; min-width: 0; }
+    .li-top { display: flex; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+    .li-name { font-size: 15px; font-weight: 900; color: #1a1a1a; }
+    .li-num { font-size: 10px; color: #aaa; font-weight: 700; }
+
+    .li-bar-track {
+      height: 8px;
+      background: #f3f4f6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .li-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 1.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .li-votes {
+      font-family: 'Nunito', sans-serif;
+      font-size: 22px;
+      font-weight: 900;
+      flex-shrink: 0;
+      min-width: 48px;
+      text-align: right;
+    }
+    .li-unit { font-size: 11px; color: #9ca3af; font-weight: 700; }
+
+    /* ===== ボトム BENTO ===== */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .updated-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    }
+    .upd-icon { font-size: 28px; }
+    .upd-label { font-size: 10px; color: #9ca3af; font-weight: 700; letter-spacing: 0.1em; }
+    .upd-time { font-size: 16px; font-weight: 900; color: #1a1a1a; }
+
+    .btn-refresh-box {
+      background: #1a1a1a;
+      border-radius: 20px;
+      padding: 18px 32px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      border: none;
+      font-family: 'Noto Sans JP', sans-serif;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      transition: all 0.2s;
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+    .btn-refresh-box:hover { background: #111; transform: translateY(-1px); }
+
+    .vote-link-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .vote-link-box:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.1); transform: translateY(-1px); }
+    .vl-left { display: flex; align-items: center; gap: 12px; }
+    .vl-icon {
+      width: 40px; height: 40px;
+      background: #fef9c3;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .vl-label { font-size: 10px; color: #9ca3af; font-weight: 700; letter-spacing: 0.08em; }
+    .vl-main { font-size: 14px; font-weight: 900; color: #1a1a1a; }
+    .vl-arrow { font-size: 20px; color: #d1d5db; }
+
+    /* ===== ローディング・エラー ===== */
+    .loading-bento {
+      max-width: 1020px; margin: 0 auto;
+      background: #fff;
+      border-radius: 24px;
+      padding: 60px 40px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+    .spinner {
+      width: 44px; height: 44px;
+      border: 4px solid #f3f4f6;
+      border-top-color: #1a1a1a;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto 16px;
+    }
+    .error-bento {
+      display: none;
+      max-width: 1020px; margin: 0 auto;
+      background: #fff;
+      border-radius: 24px;
+      padding: 60px 40px;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    @media (max-width: 700px) {
+      .top3-row { grid-template-columns: 1fr; }
+      .hero { flex-direction: column; gap: 8px; padding: 24px 20px; }
+      .hero-right { font-size: 52px; }
+      .bottom-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">渥美線 カラフルトレイン — 人気投票</div>
+    <h1 class="hero-title">🏆 花の推し電<br>ランキング</h1>
+    <div class="total-row">
+      <div class="total-chip">
+        <span class="total-num" id="total-num">—</span>
+        <span class="total-label">票</span>
+      </div>
+      <span class="live-dot">
+        <span class="dot-blink"></span>
+        リアルタイム集計中
+      </span>
+    </div>
+  </div>
+  <div class="hero-right">📊</div>
+</div>
+
+<!-- ローディング -->
+<div class="loading-bento" id="loading-bento">
+  <div class="spinner"></div>
+  <p style="color:#9ca3af; font-size:14px; font-weight:700;">集計データを読み込み中…</p>
+</div>
+
+<!-- エラー -->
+<div class="error-bento" id="error-bento">
+  <p style="font-size:48px; margin-bottom:16px;">😢</p>
+  <p style="font-weight:900; font-size:18px; color:#1a1a1a; margin-bottom:8px;">データの取得に失敗しました</p>
+  <p style="color:#9ca3af; font-size:14px; margin-bottom:24px;">しばらくたってからもう一度お試しください</p>
+  <button onclick="loadResults()" style="background:#1a1a1a; color:#fff; border:none; border-radius:14px; padding:12px 28px; font-size:14px; font-weight:700; cursor:pointer; font-family:'Noto Sans JP',sans-serif;">🔄 再読み込み</button>
+</div>
+
+<!-- ===== メイン BENTO (非表示→JS で表示) ===== -->
+<div class="bento-wrap" id="main-bento" style="display:none;">
+
+  <!-- TOP 3 -->
+  <div class="top3-row" id="top3-row"></div>
+
+  <!-- 4位以下リスト -->
+  <div class="list-bento" id="list-bento">
+    <div class="list-header">4位以下のランキング</div>
+    <div id="list-items"></div>
+  </div>
+
+  <!-- ボトム -->
+  <div class="bottom-row">
+    <div class="updated-box">
+      <span class="upd-icon">🕐</span>
+      <div>
+        <div class="upd-label">LAST UPDATED</div>
+        <div class="upd-time" id="upd-time">—</div>
+      </div>
+    </div>
+    <button class="btn-refresh-box" onclick="loadResults()">🔄 最新に更新</button>
+  </div>
+
+  <a class="vote-link-box" href="<?= formUrl ?>">
+    <div class="vl-left">
+      <div class="vl-icon">🗳️</div>
+      <div>
+        <div class="vl-label">VOTE NOW</div>
+        <div class="vl-main">投票フォームに戻る</div>
+      </div>
+    </div>
+    <span class="vl-arrow">→</span>
+  </a>
+
+</div>
+
+<!-- フッター -->
+<p style="text-align:center; color:#b0a090; font-size:12px; margin-top:32px;">
+  30秒ごとに自動更新されます ・ 豊橋鉄道 渥美線 「花の推し電」人気投票
+</p>
+
+<script id="trains-json" type="application/json"><?= JSON.stringify(trains) ?></script>
+<script>
+  var _trainsArr = JSON.parse(document.getElementById('trains-json').textContent);
+  var TRAINS_MAP = {};
+  _trainsArr.forEach(function(t) { TRAINS_MAP[t.id] = t; });
+
+  var MEDALS = ['🥇','🥈','🥉'];
+
+  function loadResults() {
+    document.getElementById('loading-bento').style.display = 'block';
+    document.getElementById('error-bento').style.display = 'none';
+    document.getElementById('main-bento').style.display = 'none';
+
+    google.script.run
+      .withSuccessHandler(function(d) {
+        document.getElementById('loading-bento').style.display = 'none';
+        if (d.success) { render(d); }
+        else { document.getElementById('error-bento').style.display = 'block'; }
+      })
+      .withFailureHandler(function() {
+        document.getElementById('loading-bento').style.display = 'none';
+        document.getElementById('error-bento').style.display = 'block';
+      })
+      .getVoteResults();
+  }
+
+  function render(d) {
+    document.getElementById('total-num').textContent = d.total.toLocaleString();
+
+    var now = new Date();
+    document.getElementById('upd-time').textContent =
+      now.getHours() + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
+
+    // TOP 3
+    var top3 = document.getElementById('top3-row');
+    top3.innerHTML = '';
+    var top = d.results.slice(0, 3);
+    top.forEach(function(item, idx) {
+      var t = TRAINS_MAP[item.id] || item;
+      var card = document.createElement('div');
+      card.className = 'podium-card' + (idx === 0 ? ' rank-1' : '');
+      card.innerHTML =
+        '<div class="podium-top" style="background:' + (t.color||'#e5e7eb') + ';"></div>' +
+        '<div class="podium-body">' +
+          '<div class="podium-rank-row">' +
+            '<span class="rank-medal">' + (MEDALS[idx]||'') + '</span>' +
+            '<span class="rank-label">' + (idx+1) + 'st Place</span>' +
+          '</div>' +
+          '<div class="podium-flower-icon" style="background:' + (t.bg||'#f3f4f6') + ';">' + (t.emoji||'🌸') + '</div>' +
+          '<div class="podium-name" style="color:' + (t.color||'#1a1a1a') + ';">' + (t.flower||'') + '</div>' +
+          '<div class="podium-number">' + (t.number||'') + '</div>' +
+          '<div class="podium-bar-wrap">' +
+            '<div class="podium-bar-track">' +
+              '<div class="podium-bar-fill" id="pb-' + item.id + '" style="background:' + (t.color||'#999') + ';"></div>' +
+            '</div>' +
+            '<div class="podium-vote-row">' +
+              '<span>' +
+                '<span class="podium-votes" style="color:' + (t.color||'#1a1a1a') + ';">' + item.votes + '</span>' +
+                '<span class="podium-vote-unit"> 票</span>' +
+              '</span>' +
+              '<span class="podium-pct">' + item.percent + '%</span>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      top3.appendChild(card);
+    });
+
+    // 4位以下
+    var listEl = document.getElementById('list-items');
+    listEl.innerHTML = '';
+    var rest = d.results.slice(3);
+    rest.forEach(function(item, idx) {
+      var rank = idx + 4;
+      var t = TRAINS_MAP[item.id] || item;
+      var row = document.createElement('div');
+      row.className = 'list-item';
+      row.innerHTML =
+        '<span class="li-rank">' + rank + '</span>' +
+        '<div class="li-emoji" style="background:' + (t.bg||'#f3f4f6') + ';">' + (t.emoji||'🌸') + '</div>' +
+        '<div class="li-info">' +
+          '<div class="li-top">' +
+            '<span class="li-name" style="color:' + (t.color||'#1a1a1a') + ';">' + (t.flower||'') + '</span>' +
+            '<span class="li-num">' + (t.number||'') + '</span>' +
+          '</div>' +
+          '<div class="li-bar-track">' +
+            '<div class="li-bar-fill" id="lb-' + item.id + '" style="background:' + (t.color||'#999') + ';"></div>' +
+          '</div>' +
+        '</div>' +
+        '<div>' +
+          '<span class="li-votes" style="color:' + (t.color||'#1a1a1a') + ';">' + item.votes + '</span>' +
+          '<span class="li-unit"> 票</span>' +
+        '</div>';
+      listEl.appendChild(row);
+    });
+
+    document.getElementById('main-bento').style.display = 'flex';
+
+    // バーアニメーション
+    setTimeout(function() {
+      d.results.forEach(function(item) {
+        var pb = document.getElementById('pb-' + item.id);
+        if (pb) pb.style.width = item.barWidth + '%';
+        var lb = document.getElementById('lb-' + item.id);
+        if (lb) lb.style.width = item.barWidth + '%';
+      });
+    }, 80);
+  }
+
+  loadResults();
+  setInterval(loadResults, 30000);
+</script>
+</body>
+</html>
